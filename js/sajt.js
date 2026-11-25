@@ -863,3 +863,23 @@
     setTimeout(function () { if (!svg.classList.contains('gori')) radi = false; }, 500);
   });
 })();
+
+/* ==========================================================================
+   VIDEO (25.11.): naše dugme preko naslovne slike; ugrađene kontrole tek kad
+   video krene (bez JS-a ostaju od početka). Van ekrana — pauza.
+   ========================================================================== */
+(function () {
+  document.querySelectorAll('.vid').forEach(function (o) {
+    var v = o.querySelector('video'), d = o.querySelector('.vid-pusti');
+    if (!v || !d) return;
+    v.removeAttribute('controls');
+    d.addEventListener('click', function () {
+      o.classList.add('igra'); v.controls = true; v.muted = false;
+      var p = v.play(); if (p && p.catch) p.catch(function () { o.classList.remove('igra'); });
+    });
+    v.addEventListener('ended', function () { o.classList.remove('igra'); v.controls = false; v.currentTime = 0; v.load(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
+      if (!e[0].isIntersecting && !v.paused) v.pause();
+    }, { threshold: .2 }).observe(o);
+  });
+})();

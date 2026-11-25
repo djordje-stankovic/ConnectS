@@ -1326,3 +1326,27 @@ h1 em .rec > span, h2 em .rec > span {
   .preg-traka i { margin-right: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { [data-r].u .preg-baner { animation: none; } }
+
+/* ==========================================================================
+   VIDEO (25.11.): demo Vidika na strani proizvoda — okvir pregledača kao .preg,
+   naslovna slika iz videa, sopstveno dugme; kontrole tek kad krene (sajt.js „VIDEO")
+   ========================================================================== */
+.vid { max-width: 1040px; margin: 0 auto; border-radius: 16px; overflow: hidden; background: #f6f7fa; box-shadow: 0 50px 110px -40px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); }
+.vid .preg-traka b { color: var(--vidik); }
+.vid-ekran { position: relative; aspect-ratio: 16 / 9; background: #f7efe6; }
+.vid-ekran video { display: block; width: 100%; height: 100%; object-fit: cover; background: #f7efe6; }
+.vid-pusti { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 14px; padding: 10px 26px 10px 10px; border: 0; border-radius: 99px; cursor: pointer; color: #fff; background: rgba(29, 44, 69, .92); font: 600 17px/1 var(--sans); white-space: nowrap; box-shadow: 0 18px 40px -14px rgba(0,0,0,.6); transition: transform .35s var(--ease), background .3s; }
+.vid-pusti b { font: 500 14px/1 var(--mono); color: var(--siv-svetao); margin-left: 6px; }
+.vid-krug { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--vidik); box-shadow: 0 0 0 0 color-mix(in srgb, var(--vidik) 55%, transparent); animation: vid-puls 2.4s var(--ease) infinite; }
+.vid-krug svg { width: 22px; height: 22px; fill: #fff; margin-left: 3px; }
+.vid-pusti:hover, .vid-pusti:focus-visible { transform: translateX(-50%) scale(1.05); background: var(--noc); }
+.vid.igra .vid-pusti { opacity: 0; pointer-events: none; transform: translateX(-50%) scale(.9); }
+.vid-nap { text-align: center; margin-top: 20px; font-size: 14px; }
+@keyframes vid-puls { 70% { box-shadow: 0 0 0 16px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (max-width: 760px) {
+  .vid { border-radius: 12px; }
+  .vid-pusti { bottom: 50%; transform: translate(-50%, 50%); padding: 7px 18px 7px 7px; font-size: 15px; gap: 10px; }
+  .vid-pusti:hover, .vid-pusti:focus-visible { transform: translate(-50%, 50%); }
+  .vid-krug { width: 38px; height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { .vid-krug { animation: none; } }
