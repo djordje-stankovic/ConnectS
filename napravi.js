@@ -31,20 +31,21 @@ const FIRMA = {
 
 /* Kontakt forma šalje upit Vidiku, a on ga preko Resend-a prosledi na FIRMA.mejl
    (PA_KONTAKT_MAIL). Sajt je statičan, pa nema svoj server za slanje. */
-const KONTAKT = 'https://vidik.sajtpro.rs/api/kontakt';
+const KONTAKT = 'https://vidik.pantheon.rs/api/kontakt';
 
-/* Aplikacije rade tamo gde i do sada; sajt samo vodi do njih. */
+/* Aplikacije su od 15.12.2026 i na *.pantheon.rs (stare *.sajtpro.rs rade i
+   dalje — na njima su konektori kod klijenata); sajt samo vodi do njih. */
 const DEMO = {
-  vidik: 'https://vidik.sajtpro.rs/prijava.html?demo',
-  izlog: 'https://izlog.sajtpro.rs/s/demo/',
-  fioka: 'https://fioka.sajtpro.rs/'
+  vidik: 'https://vidik.pantheon.rs/prijava.html?demo',
+  izlog: 'https://izlog.pantheon.rs/s/demo/',
+  fioka: 'https://fioka.pantheon.rs/'
 };
-/* Prijava: isti ulazi kao u meniju sajtpro.rs — Vidik na prijavu (ne demo),
-   Izlog na administraciju prodavnice, Fioka na svoj početni ekran. */
+/* Prijava: Vidik na prijavu (ne demo), Izlog na administraciju prodavnice,
+   Fioka na svoj početni ekran. */
 const PRIJAVA = {
-  vidik: 'https://vidik.sajtpro.rs/prijava.html',
-  izlog: 'https://izlog.sajtpro.rs/admin/',
-  fioka: 'https://fioka.sajtpro.rs/'
+  vidik: 'https://vidik.pantheon.rs/prijava.html',
+  izlog: 'https://izlog.pantheon.rs/admin/',
+  fioka: 'https://fioka.pantheon.rs/'
 };
 
 const IK = {
