@@ -25,7 +25,7 @@ const FIRMA = {
   ime: 'Connect Software Solutions',
   adresa: 'Futoška 35, 21000 Novi Sad',
   tel: '+381 21 662 0000', telHref: '+381216620000',
-  mejl: 'info@pantheon.rs',
+  mejl: 'office@connectsoftware.rs',   /* privremeno, dok se ne otvori info@pantheon.rs (Yandex) */
   mapa: 'https://maps.google.com/?q=Futo%C5%A1ka+35,+Novi+Sad'
 };
 
