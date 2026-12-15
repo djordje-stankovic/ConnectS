@@ -1,4 +1,4 @@
-<!--META {"naslov": "Kontakt — Connect Software Solutions, Novi Sad", "opis": "Futoška 35, Novi Sad · +381 21 662 0000 · office@connectsoftware.rs. Upit za PANTHEON, implementaciju, podršku, Vidik, Izlog ili Fioku.", "meni": "kontakt.html"} -->
+<!--META {"naslov": "Kontakt — Connect Software Solutions, Novi Sad", "opis": "Futoška 35, Novi Sad · +381 21 662 0000 · info@pantheon.rs. Upit za PANTHEON, implementaciju, podršku, Vidik, Izlog ili Fioku.", "meni": "kontakt.html"} -->
 <section class="s-hero" style="padding-bottom:60px">
   <div class="omot">
     <div class="nadnaslov" data-r>Kontakt</div>
@@ -30,7 +30,7 @@
         <a href="{{mapa}}" target="_blank" rel="noopener">Otvori u mapama →</a>
       </div>
     </div>
-    <form class="forma" id="forma" data-r="desno">
+    <form class="forma" id="forma" data-r="desno" data-adresa="{{kontakt}}" data-mejl="{{mejl}}">
       <div class="nadnaslov" style="margin:0">Vrsta upita</div>
       <div class="vrste-upita">
         <label><input type="radio" name="vrsta" value="PANTHEON" checked><span>PANTHEON</span></label>
@@ -53,8 +53,9 @@
         <div class="polje"><input id="f-tel" name="tel" type="tel" required placeholder=" " autocomplete="tel"><label for="f-tel">Telefon</label></div>
       </div>
       <div class="polje"><textarea id="f-poruka" name="poruka" placeholder=" "></textarea><label for="f-poruka">Poruka (nije obavezno)</label></div>
+      <div class="mamac" aria-hidden="true"><label>Sajt <input name="sajt" tabindex="-1" autocomplete="off"></label></div>
       <div><button class="dugme mag" type="submit">Pošaljite upit <span class="str">→</span></button></div>
-      <p class="napomena">Otvoriće se vaš program za poštu sa popunjenim upitom.</p>
+      <p class="napomena" id="forma-stanje" role="status" aria-live="polite">Upit stiže direktno nama — javljamo se u toku radnog dana.</p>
     </form>
   </div>
 </section>

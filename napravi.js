@@ -19,15 +19,19 @@ const path = require('path');
 
 /* Konačna adresa sajta: canonical, og:url, JSON-LD, sitemap.xml i robots.txt
    idu na nju i dok sajt stoji na github.io. */
-const DOMEN = 'https://connectsoftware.rs/';
+const DOMEN = 'https://pantheon.rs/';
 
 const FIRMA = {
   ime: 'Connect Software Solutions',
   adresa: 'Futoška 35, 21000 Novi Sad',
   tel: '+381 21 662 0000', telHref: '+381216620000',
-  mejl: 'office@connectsoftware.rs',
+  mejl: 'info@pantheon.rs',
   mapa: 'https://maps.google.com/?q=Futo%C5%A1ka+35,+Novi+Sad'
 };
+
+/* Kontakt forma šalje upit Vidiku, a on ga preko Resend-a prosledi na FIRMA.mejl
+   (PA_KONTAKT_MAIL). Sajt je statičan, pa nema svoj server za slanje. */
+const KONTAKT = 'https://vidik.sajtpro.rs/api/kontakt';
 
 /* Aplikacije rade tamo gde i do sada; sajt samo vodi do njih. */
 const DEMO = {
@@ -386,7 +390,8 @@ for (const f of izvori) {
     .replace(/\{\{mk:(\w+)\}\}/g, (_, k) => MK[k])
     .replace(/\{\{demo:(\w+)\}\}/g, (_, k) => DEMO[k])
     .replace(/\{\{prijava:(\w+)\}\}/g, (_, k) => PRIJAVA[k])
-    .replace(/\{\{(tel|telHref|mejl|adresa|mapa)\}\}/g, (_, k) => FIRMA[k]);
+    .replace(/\{\{(tel|telHref|mejl|adresa|mapa)\}\}/g, (_, k) => FIRMA[k])
+    .replace(/\{\{kontakt\}\}/g, KONTAKT);
   const neizvrseno = src.match(/\{\{[^}]+\}\}/);
   if (neizvrseno) throw new Error(f + ': nepoznato ' + neizvrseno[0]);
   fs.writeFileSync(path.join(__dirname, f), strana(meta, src.trim(), f));

@@ -195,16 +195,34 @@
   /* ---------- tekuća traka: duplira sadržaj za beskonačan krug ---------- */
   $$('.tekuca-red').forEach(function (r) { r.innerHTML += r.innerHTML; });
 
-  /* ---------- kontakt forma: otvara mejl sa popunjenim upitom ---------- */
+  /* ---------- kontakt forma: šalje upit preko Vidika (Resend) na naš mejl ----------
+     Polje „sajt" je skriveno — popuni ga samo bot; „trajanje" je koliko je forma
+     bila otvorena (bot šalje odmah). Server ih proverava, vidi /api/kontakt u Vidiku. */
   var forma = $('#forma');
+  var otvorena = Date.now();
   if (forma) forma.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = new FormData(forma);
-    var vrsta = f.get('vrsta') || 'Upit';
-    var telo = 'Ime i prezime: ' + f.get('ime') + '\nKompanija: ' + f.get('firma') + '\nTelefon: ' + f.get('tel') +
-      '\nE-pošta: ' + f.get('mejl') + '\n\n' + (f.get('poruka') || '');
-    location.href = 'mailto:office@connectsoftware.rs?subject=' + encodeURIComponent(vrsta + ' — ' + f.get('firma')) +
-      '&body=' + encodeURIComponent(telo);
+    var f = new FormData(forma), dugme = forma.querySelector('button[type="submit"]'), stanje = $('#forma-stanje');
+    var javi = function (tekst, greska) { stanje.textContent = tekst; stanje.classList.toggle('greska', !!greska); };
+    dugme.disabled = true;
+    javi('Šaljem…');
+    fetch(forma.getAttribute('data-adresa'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        vrsta: f.get('vrsta'), ime: f.get('ime'), firma: f.get('firma'), email: f.get('mejl'),
+        telefon: f.get('tel'), poruka: f.get('poruka'), sajt: f.get('sajt'), trajanje: Date.now() - otvorena
+      })
+    }).then(function (o) {
+      return o.json().catch(function () { return {}; }).then(function (r) {
+        if (!o.ok || !r.ok) throw new Error(r.error || '');
+        forma.reset();
+        javi('Hvala! Upit je stigao — javljamo se u toku radnog dana.');
+      });
+    }).catch(function (g) {
+      var poruka = g && g.message && g.message !== 'Failed to fetch' ? g.message : 'Slanje nije uspelo.';
+      javi(poruka + ' Možete nas i pozvati ili pisati na ' + forma.getAttribute('data-mejl') + '.', true);
+    }).then(function () { dugme.disabled = false; });
   });
   var izUrl = new URLSearchParams(location.search).get('upit');
   if (izUrl) { var r = $('input[name="vrsta"][value="' + izUrl + '"]'); if (r) r.checked = true; }

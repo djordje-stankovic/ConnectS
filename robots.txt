@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://connectsoftware.rs/sitemap.xml
+Sitemap: https://pantheon.rs/sitemap.xml
