@@ -18,18 +18,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/sajt.css">
+<link rel="stylesheet" href="css/sajt.css?v=4ed0337d">
 <style>
-#uvod{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(900px 420px at 50% 50%,#121c30,#0a101c 70%);animation:uvod-ode .5s cubic-bezier(.7,0,.25,1) 1.25s forwards}
+#uvod{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(900px 460px at 50% 50%,#2a3d5e,#1d2c45 72%);animation:uvod-ode .5s cubic-bezier(.7,0,.25,1) 1.25s forwards}
 #uvod::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#f5802b 30%,#ffd0ab 50%,#f5802b 70%,transparent);box-shadow:0 0 18px #f5802b}
 #uvod svg{width:min(88vw,1180px);height:auto;overflow:visible;animation:uvod-diz .5s cubic-bezier(.7,0,.25,1) 1.25s forwards}
 #uvod text{font:700 120px 'Sora',system-ui,sans-serif;letter-spacing:-.03em}
 .bez-uvoda #uvod{display:none}
+.j-ceka .zaglavlje,.j-ceka main,.j-ceka .podnozje,.j-ceka .mob-meni{visibility:hidden}
 @keyframes uvod-ode{to{transform:translateY(-101%);visibility:hidden}}
 @keyframes uvod-diz{to{transform:translateY(-12vh);opacity:.4}}
 @media (prefers-reduced-motion:reduce){#uvod{display:none}}
 </style>
-<script>try{if(sessionStorage.getItem('cs-uvod'))document.documentElement.classList.add('bez-uvoda');sessionStorage.setItem('cs-uvod','1')}catch(e){}</script>
+<script>try{var j=localStorage.getItem('cs-jezik');if(j==='en'||j==='hu'){document.documentElement.classList.add('j-ceka');document.write('<script src="js/prevod-'+j+'.js?v=4ed0337d"><\/script>');setTimeout(function(){document.documentElement.classList.remove('j-ceka')},2500)}}catch(e){}
+try{if(sessionStorage.getItem('cs-uvod'))document.documentElement.classList.add('bez-uvoda');sessionStorage.setItem('cs-uvod','1')}catch(e){}</script>
 </head>
 <body>
 <div id="uvod" aria-hidden="true"><svg viewBox="0 0 1110 130">
@@ -80,6 +82,10 @@
     </div>
     <a class="dugme mag" href="kontakt.html">Zakažite razgovor</a>
   </nav>
+  <div class="jezik" data-ne-prevodi>
+    <button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Jezik · Language · Nyelv"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="jezik-tren">SR</span><svg class="jezik-str" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="jezik-ploca"><button type="button" data-jezik="sr" class="akt"><b>SR</b><span>Srpski</span></button><button type="button" data-jezik="en"><b>EN</b><span>English</span></button><button type="button" data-jezik="hu"><b>HU</b><span>Magyar</span></button></div>
+  </div>
   <button class="burger" type="button" aria-label="Meni" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></header>
 <nav class="mob-meni" aria-label="Meni na telefonu">
@@ -106,7 +112,7 @@
     <div class="portali" data-grupa>
       <div class="portal" data-r style="--k:var(--vidik);--k2:#ffb08a">
         <a class="portal-ulaz" href="https://vidik.pantheon.rs/prijava.html" aria-label="Prijava u Vidik"></a>
-        <div class="portal-gore"><span class="znak-p"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="portal-adr">vidik.sajtpro.rs</span></div>
+        <div class="portal-gore"><span class="znak-p"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="portal-adr">vidik.pantheon.rs</span></div>
         <svg class="motiv motiv-vidik" viewBox="0 0 240 90" aria-hidden="true">
           <path class="m-pov" d="M0,72 C24,66 38,78 60,62 S98,32 120,42 S160,58 182,34 S220,20 240,10 L240,90 L0,90 Z"/>
           <path class="m-lin" d="M0,72 C24,66 38,78 60,62 S98,32 120,42 S160,58 182,34 S220,20 240,10"/>
@@ -123,7 +129,7 @@
 
       <div class="portal" data-r style="--k:var(--izlog);--k2:#a9d3ea">
         <a class="portal-ulaz" href="https://izlog.pantheon.rs/admin/" aria-label="Prijava u administraciju Izloga"></a>
-        <div class="portal-gore"><span class="znak-p"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg></span><span class="portal-adr">izlog.sajtpro.rs</span></div>
+        <div class="portal-gore"><span class="znak-p"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg></span><span class="portal-adr">izlog.pantheon.rs</span></div>
         <div class="motiv motiv-izlog" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><b>Korpa <em>3</em></b></div>
         <span class="oznaka">Za prodaju</span>
         <h2>Izlog</h2>
@@ -136,7 +142,7 @@
 
       <div class="portal" data-r style="--k:var(--fioka);--k2:#9fe0c9">
         <a class="portal-ulaz" href="https://fioka.pantheon.rs/" aria-label="Prijava u Fioku"></a>
-        <div class="portal-gore"><span class="znak-p"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><span class="portal-adr">fioka.sajtpro.rs</span></div>
+        <div class="portal-gore"><span class="znak-p"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><span class="portal-adr">fioka.pantheon.rs</span></div>
         <div class="motiv motiv-fioka" aria-hidden="true"><div class="qr"></div><span class="zrak"></span><b>8.364,29 <small>PDV 1.394,05</small></b></div>
         <span class="oznaka">Za knjigovodstvo</span>
         <h2>Fioka</h2>
@@ -194,9 +200,11 @@
   <svg class="veliki-znak" viewBox="0 0 1000 118" aria-hidden="true"><defs><radialGradient id="baklja" gradientUnits="userSpaceOnUse" cx="500" cy="60" r="190"><stop offset="0" stop-color="#ffe2c4"/><stop offset=".18" stop-color="#ff9d55"/><stop offset=".5" stop-color="#f5802b" stop-opacity=".75"/><stop offset="1" stop-color="#f5802b" stop-opacity="0"/></radialGradient></defs><text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs">connect software</text><text class="vz-baklja" x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#baklja)">connect software</text></svg>
   <div class="podnozje-dole">
     <span>Copyright © 2026 Connect Software Solutions. All Rights Reserved.</span>
-    <span class="jezici"><a href="https://connectsoftware.biz" hreflang="en">EN</a><a href="https://hu.connectsoftware.rs/" hreflang="hu">HU</a><a href="https://css-pantheon.hr/" hreflang="hr">HR</a></span>
+    <span class="jezici" data-ne-prevodi><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><button type="button" data-jezik="sr" class="akt">SR</button><button type="button" data-jezik="en">EN</button><button type="button" data-jezik="hu">HU</button></span>
   </div>
 </div></footer>
-<script src="js/sajt.js" defer></script>
+<script>window.CS_VERZIJA='4ed0337d'</script>
+<script src="js/jezik.js?v=4ed0337d" defer></script>
+<script src="js/sajt.js?v=4ed0337d" defer></script>
 </body>
 </html>

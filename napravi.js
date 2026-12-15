@@ -73,6 +73,7 @@ const IK = {
   graf: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   kamera: '<path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
   ulaz: '<path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
+  globus: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
   kljuc: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',
   prilog: '<path d="M20 11.5l-8.4 8.4a5 5 0 01-7.1-7.1l8.8-8.8a3.3 3.3 0 014.7 4.7l-8.8 8.8a1.7 1.7 0 01-2.4-2.4l8-8"/>',
   domen: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
@@ -185,6 +186,25 @@ const ZUPCANICI = `<div class="zupcanici" aria-hidden="true"><svg viewBox="0 0 6
 /* Nit (trag niz celu stranu) izbačena 15.12.2026 — kočila je skrol. Kod u
    sajt.js i sajt.css ostaje uspavan: bez .nit u stranici ne radi ništa. */
 
+/* Jezici (15.12.2026): SR je izvor; EN i HU su rečnici u prevodi/<jezik>.json
+   (ključ = srpski HTML rečenice, vidi js/jezik.js), od kojih se pravi
+   js/prevod-<jezik>.js — učitava se samo kad posetilac izabere taj jezik. */
+const JEZICI = { sr: 'Srpski', en: 'English', hu: 'Magyar' };
+for (const j of Object.keys(JEZICI).filter(j => j !== 'sr')) {
+  const izvor = path.join(__dirname, 'prevodi', j + '.json');
+  const recnik = fs.existsSync(izvor) ? JSON.parse(fs.readFileSync(izvor, 'utf8')) : {};
+  fs.writeFileSync(path.join(__dirname, 'js', 'prevod-' + j + '.js'),
+    'window.CS_PREVOD=window.CS_PREVOD||{};window.CS_PREVOD.' + j + '=' + JSON.stringify(recnik).replace(/</g, '\u003c') + ';\n');
+}
+/* verzija = otisak naših fajlova: pregledač posle izmene ne drži stari */
+const VERZIJA = require('crypto').createHash('sha1')
+  .update(['css/sajt.css', 'js/sajt.js', 'js/jezik.js', 'js/prevod-en.js', 'js/prevod-hu.js'].map(p => fs.readFileSync(path.join(__dirname, p))).join('|'))
+  .digest('hex').slice(0, 8);
+const PREKIDAC_JEZIKA = `<div class="jezik" data-ne-prevodi>
+    <button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Jezik · Language · Nyelv">${ikona('globus', 17)}<span class="jezik-tren">SR</span><svg class="jezik-str" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="jezik-ploca">${Object.entries(JEZICI).map(([k, ime]) => `<button type="button" data-jezik="${k}"${k === 'sr' ? ' class="akt"' : ''}><b>${k.toUpperCase()}</b><span>${ime}</span></button>`).join('')}</div>
+  </div>`;
+
 /* Uvod (15.12.2026): veliki natpis kao u podnožju; baklja ga pređe s leva na
    desno, iza sebe ostavlja upaljena slova, liniju ispod i iskre; na kraju
    iskoče tri tačke iz znaka, natpis jednom blesne i zavesa se podigne.
@@ -207,16 +227,18 @@ const UVOD_ISKRE = [70, 165, 250, 345, 430, 520, 610, 700, 790, 880, 960].map((x
     '<animate attributeName="cx" values="' + x + ';' + (x + dx) + '" begin="' + t + 's" dur=".55s" fill="freeze"/></circle>';
 }).join('');
 const UVOD_STIL = `<style>
-#uvod{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(900px 420px at 50% 50%,#121c30,#0a101c 70%);animation:uvod-ode .5s cubic-bezier(.7,0,.25,1) 1.25s forwards}
+#uvod{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(900px 460px at 50% 50%,#2a3d5e,#1d2c45 72%);animation:uvod-ode .5s cubic-bezier(.7,0,.25,1) 1.25s forwards}
 #uvod::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#f5802b 30%,#ffd0ab 50%,#f5802b 70%,transparent);box-shadow:0 0 18px #f5802b}
 #uvod svg{width:min(88vw,1180px);height:auto;overflow:visible;animation:uvod-diz .5s cubic-bezier(.7,0,.25,1) 1.25s forwards}
 #uvod text{font:700 120px 'Sora',system-ui,sans-serif;letter-spacing:-.03em}
 .bez-uvoda #uvod{display:none}
+.j-ceka .zaglavlje,.j-ceka main,.j-ceka .podnozje,.j-ceka .mob-meni{visibility:hidden}
 @keyframes uvod-ode{to{transform:translateY(-101%);visibility:hidden}}
 @keyframes uvod-diz{to{transform:translateY(-12vh);opacity:.4}}
 @media (prefers-reduced-motion:reduce){#uvod{display:none}}
 </style>
-<script>try{if(sessionStorage.getItem('cs-uvod'))document.documentElement.classList.add('bez-uvoda');sessionStorage.setItem('cs-uvod','1')}catch(e){}</script>`;
+<script>try{var j=localStorage.getItem('cs-jezik');if(j==='en'||j==='hu'){document.documentElement.classList.add('j-ceka');document.write('<script src="js/prevod-'+j+'.js?v=${VERZIJA}"><\\/script>');setTimeout(function(){document.documentElement.classList.remove('j-ceka')},2500)}}catch(e){}
+try{if(sessionStorage.getItem('cs-uvod'))document.documentElement.classList.add('bez-uvoda');sessionStorage.setItem('cs-uvod','1')}catch(e){}</script>`;
 const UVOD = `<div id="uvod" aria-hidden="true"><svg viewBox="0 0 1110 130">
 <defs>
 <radialGradient id="uv-baklja" gradientUnits="userSpaceOnUse" cx="-150" cy="60" r="170"><stop offset="0" stop-color="#fff1e3"/><stop offset=".2" stop-color="#ff9d55"/><stop offset=".55" stop-color="#f5802b" stop-opacity=".7"/><stop offset="1" stop-color="#f5802b" stop-opacity="0"/>
@@ -269,6 +291,7 @@ function zaglavlje(meni) {
     </div>
     <a class="dugme mag" href="kontakt.html">Zakažite razgovor</a>
   </nav>
+  ${PREKIDAC_JEZIKA}
   <button class="burger" type="button" aria-label="Meni" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></header>
 <nav class="mob-meni" aria-label="Meni na telefonu">
@@ -314,7 +337,7 @@ function podnozje() {
   <svg class="veliki-znak" viewBox="0 0 1000 118" aria-hidden="true"><defs><radialGradient id="baklja" gradientUnits="userSpaceOnUse" cx="500" cy="60" r="190"><stop offset="0" stop-color="#ffe2c4"/><stop offset=".18" stop-color="#ff9d55"/><stop offset=".5" stop-color="#f5802b" stop-opacity=".75"/><stop offset="1" stop-color="#f5802b" stop-opacity="0"/></radialGradient></defs><text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs">connect software</text><text class="vz-baklja" x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#baklja)">connect software</text></svg>
   <div class="podnozje-dole">
     <span>Copyright © ${new Date().getFullYear()} ${FIRMA.ime}. All Rights Reserved.</span>
-    <span class="jezici"><a href="https://connectsoftware.biz" hreflang="en">EN</a><a href="https://hu.connectsoftware.rs/" hreflang="hu">HU</a><a href="https://css-pantheon.hr/" hreflang="hr">HR</a></span>
+    <span class="jezici" data-ne-prevodi>${ikona('globus', 16)}${Object.keys(JEZICI).map(k => `<button type="button" data-jezik="${k}"${k === 'sr' ? ' class="akt"' : ''}>${k.toUpperCase()}</button>`).join('')}</span>
   </div>
 </div></footer>`;
 }
@@ -418,7 +441,7 @@ function strana(meta, telo, fajl) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/sajt.css">
+<link rel="stylesheet" href="css/sajt.css?v=${VERZIJA}">
 ${UVOD_STIL}
 </head>
 <body${meta.telo ? ` class="${meta.telo}"` : ''}>
@@ -429,7 +452,9 @@ ${ZUPCANICI}
 ${telo}
 </main>
 ${podnozje()}
-<script src="js/sajt.js" defer></script>
+<script>window.CS_VERZIJA='${VERZIJA}'</script>
+<script src="js/jezik.js?v=${VERZIJA}" defer></script>
+<script src="js/sajt.js?v=${VERZIJA}" defer></script>
 </body>
 </html>
 `;

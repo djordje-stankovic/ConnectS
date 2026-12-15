@@ -41,6 +41,8 @@
 
   /* ---------- naslovi reč po reč ---------- */
   $$('[data-split]').forEach(function (el) {
+    el.__podeljen = true;            /* jezik.js posle zamene teksta deli ponovo */
+    if (window.CSJezik) return CSJezik.podeli(el);
     var i = 0;
     (function obidji(cvor) {
       Array.prototype.slice.call(cvor.childNodes).forEach(function (n) {
@@ -203,9 +205,10 @@
   if (forma) forma.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = new FormData(forma), dugme = forma.querySelector('button[type="submit"]'), stanje = $('#forma-stanje');
+    var T = window.CSJezik ? CSJezik.t : function (s) { return s; };
     var javi = function (tekst, greska) { stanje.textContent = tekst; stanje.classList.toggle('greska', !!greska); };
     dugme.disabled = true;
-    javi('Šaljem…');
+    javi(T('Šaljem…'));
     fetch(forma.getAttribute('data-adresa'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -217,11 +220,12 @@
       return o.json().catch(function () { return {}; }).then(function (r) {
         if (!o.ok || !r.ok) throw new Error(r.error || '');
         forma.reset();
-        javi('Hvala! Upit je stigao — javljamo se u toku radnog dana.');
+        javi(T('Hvala! Upit je stigao — javljamo se u toku radnog dana.'));
       });
     }).catch(function (g) {
-      var poruka = g && g.message && g.message !== 'Failed to fetch' ? g.message : 'Slanje nije uspelo.';
-      javi(poruka + ' Možete nas i pozvati ili pisati na ' + forma.getAttribute('data-mejl') + '.', true);
+      /* poruke servera su na srpskom; poznate imaju prevod u rečniku */
+      var poruka = T(g && g.message && g.message !== 'Failed to fetch' ? g.message : 'Slanje nije uspelo.');
+      javi(poruka + ' ' + T('Možete nas i pozvati ili pisati na') + ' ' + forma.getAttribute('data-mejl') + '.', true);
     }).then(function () { dugme.disabled = false; });
   });
   var izUrl = new URLSearchParams(location.search).get('upit');
@@ -601,8 +605,15 @@
       ['s', '✓ 0 otvorenih portova']
     ];
     LINIJE[0][1] += '\n';
+    /* komentari i rezultati se prevode (SQL ne) — pri svakom novom kucanju */
+    var SR = LINIJE.map(function (l) { return l[1]; });
+    var T = function () {
+      if (!window.CSJezik) return;
+      LINIJE.forEach(function (l, i) { if (l[0] === 'c' || l[0] === 's') l[1] = SR[i].replace(/[^\n]+/, function (s) { return CSJezik.t(s); }); });
+    };
     var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
     var kucaj = function () {
+      T();
       var i = 0, j = 0, html = '';
       var korak = function () {
         if (i >= LINIJE.length) { pre.innerHTML = html + '<span class="kursor"></span>'; setTimeout(kucaj, 5200); return; }
@@ -615,6 +626,7 @@
       };
       korak();
     };
+    T();
     if (mirno) pre.innerHTML = LINIJE.map(function (l) { return l[0] ? '<span class="' + l[0] + '">' + esc(l[1]) + '</span>' : esc(l[1]); }).join('');
     else setTimeout(kucaj, 1200);
   }
@@ -661,9 +673,17 @@
     b.addEventListener('click', function () {
       var da = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', String(da));
-      b.textContent = da ? 'Provereno ✓' : 'Provereno';
+      b.textContent = window.CSJezik ? CSJezik.t(da ? 'Provereno ✓' : 'Provereno') : (da ? 'Provereno ✓' : 'Provereno');
       f.classList.toggle('ok', da);
       brojanje();
+    });
+  });
+  /* promena jezika vrati tekstove na početne — vrati im stanje */
+  document.addEventListener('cs-jezik', function () {
+    naslov.textContent = faktori[akt].getAttribute('data-naslov');
+    faktori.forEach(function (f) {
+      var b = f.querySelector('.f-dugme'), da = b.getAttribute('aria-pressed') === 'true';
+      b.textContent = CSJezik.t(da ? 'Provereno ✓' : 'Provereno');
     });
   });
   faktori[0].classList.add('akt');
@@ -736,6 +756,11 @@
     }).join('');
     $('.pr-scena', sek).appendChild(faze);
     var fazeS = $$('span', faze), fazeI = $$('i', faze);
+    /* drugi jezik: nova imena faza i novi klonovi delova (tekst i mere su drugi) */
+    document.addEventListener('cs-jezik', function () {
+      fazeS.forEach(function (s, j) { s.lastChild.nodeValue = oblici[j].getAttribute('data-ime') || ''; });
+      requestAnimationFrame(meri);
+    });
 
     var kljucevi = [];
     oblici.forEach(function (o) {

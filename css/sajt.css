@@ -579,12 +579,53 @@ body.meni-otvoren .mob-meni a { opacity: 1; transform: none; transition-delay: c
 .veliki-znak .vz-baklja { fill: url(#baklja); opacity: 0; transition: opacity .45s ease; filter: drop-shadow(0 0 14px rgba(245, 128, 43, .35)); }
 .veliki-znak.gori .vz-baklja { opacity: 1; transition-duration: .2s; }
 .podnozje-dole { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding-top: 26px; border-top: 1px solid var(--linija-tamna); font-size: 13.5px; }
-.jezici { display: flex; gap: 14px; }
+.jezici { display: flex; align-items: center; gap: 6px; color: var(--siv-svetao); }
+.jezici svg { margin-right: 4px; color: var(--narandza); }
+.jezici button { font: 600 12.5px/1 var(--sans); letter-spacing: .06em; color: inherit; background: none; border: 1px solid transparent; border-radius: 99px; padding: 6px 10px; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.jezici button:hover { color: #fff; }
+.jezici button.akt { color: #fff; border-color: var(--linija-tamna); background: rgba(255,255,255,.05); }
+
+/* ---------------------------------------------------------------- jezik (15.12.2026)
+   Prekidač u zaglavlju: globus + trenutni jezik, klik otvara ostale.
+   Zamena teksta (js/jezik.js): ode zamućeno nagore, vrati se odozdo. */
+.zaglavlje .meni { margin-left: auto; }
+.jezik { position: relative; flex: none; }
+.jezik > button {
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px 0 11px; border-radius: 99px; cursor: pointer;
+  font: 600 13px/1 var(--sans); letter-spacing: .08em; color: #fff; background: rgba(255,255,255,.04); border: 0;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); transition: background .2s, box-shadow .2s;
+}
+.jezik > button:hover, .jezik.otvoren > button { background: rgba(255,255,255,.09); box-shadow: inset 0 0 0 1px rgba(245,128,43,.55); }
+.jezik > button > svg:first-child { color: var(--narandza); transition: transform .6s var(--ease); }
+.jezik.otvoren > button > svg:first-child, .jezik > button:hover > svg:first-child { transform: rotate(-25deg); }
+.jezik-str { transition: transform .3s; opacity: .7; }
+.jezik.otvoren .jezik-str { transform: rotate(180deg); }
+.jezik-ploca {
+  position: absolute; top: calc(100% + 10px); right: 0; min-width: 190px; padding: 6px;
+  background: rgba(36, 53, 82, .97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--linija-tamna); border-radius: 16px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.6);
+  opacity: 0; visibility: hidden; transform: translateY(6px) scale(.97); transform-origin: 85% 0;
+  transition: opacity .2s, transform .3s var(--ease), visibility 0s .3s; z-index: 5;
+}
+.jezik.otvoren .jezik-ploca { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.jezik-ploca button {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 11px; cursor: pointer;
+  background: none; color: #fff; font: 500 14.5px/1 var(--sans); text-align: left; transition: background .2s;
+}
+.jezik-ploca button:hover { background: rgba(255,255,255,.07); }
+.jezik-ploca button b { width: 30px; font: 600 12px/1 var(--mono); letter-spacing: .04em; color: var(--siv-svetao); }
+.jezik-ploca button.akt b { color: var(--narandza); }
+.jezik-ploca button.akt::after { content: ''; margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--narandza); box-shadow: 0 0 10px var(--narandza); }
+[data-j].j-menja { animation: j-ode .32s ease-in forwards; animation-delay: calc(var(--ji, 0) * 12ms); }
+[data-j].j-vraca { animation: j-dolazi .55s var(--ease) both; animation-delay: calc(var(--ji, 0) * 22ms); }
+@keyframes j-ode { to { opacity: 0; filter: blur(8px); transform: translateY(-10px); } }
+@keyframes j-dolazi { from { opacity: 0; filter: blur(8px); transform: translateY(10px); } }
 
 /* ---------------------------------------------------------------- telefon i uže */
 @media (max-width: 1300px) {
   .meni { display: none; }
   .burger { display: block; }
+  .jezik { margin-left: auto; margin-right: -12px; }
 }
 @media (max-width: 1080px) {
   .podnozje-gore { grid-template-columns: 1fr 1fr; }
