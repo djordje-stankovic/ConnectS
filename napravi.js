@@ -182,7 +182,62 @@ function zupcanik(cx, cy, z, m, klasa) {
 }
 /* veliki: 24 zuba, centar (380,260); mali: 14 zuba, na rastojanju 12.5*(24+14)/2 = 237.5 */
 const ZUPCANICI = `<div class="zupcanici" aria-hidden="true"><svg viewBox="0 0 680 680">${zupcanik(400, 250, 24, 12.5, 'z-veliki')}${zupcanik(232, 418, 14, 12.5, 'z-mali')}</svg></div>`;
-const NIT = `<svg class="nit" aria-hidden="true"><defs><linearGradient id="nit-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#f5802b"/></linearGradient></defs><path class="nit-staza"/><path class="nit-tok"/><g class="nit-cvorovi"></g><circle class="nit-glava" r="4.5" cx="-20" cy="-20"/></svg>`;
+/* Nit (trag niz celu stranu) izbačena 15.12.2026 — kočila je skrol. Kod u
+   sajt.js i sajt.css ostaje uspavan: bez .nit u stranici ne radi ništa. */
+
+/* Uvod (15.12.2026): veliki natpis kao u podnožju; baklja ga pređe s leva na
+   desno, iza sebe ostavlja upaljena slova, liniju ispod i iskre; na kraju
+   iskoče tri tačke iz znaka, natpis jednom blesne i zavesa se podigne.
+   Sve je u stranici (stil + SVG/SMIL, bez JS-a), pa se vidi pre nego što
+   stigne sajt.css, i sam se skloni posle ~1,7 s. Jednom po kartici
+   (sessionStorage); „smanji pokret" ga ne vidi. */
+const UVOD_HOD = .8;                                   /* koliko baklja putuje, s */
+const UVOD_KRIVA = 'calcMode="spline" keyTimes="0;1" keySplines=".5 0 .3 1"';
+/* kada baklja stigne do x (0…1000) — inverz iste krive, dovoljno tačno za iskre */
+const uvodKad = x => { let lo = 0, hi = 1; const p = x / 1000;
+  const bez = t => 3 * (1 - t) * (1 - t) * t * .5 + 3 * (1 - t) * t * t * .3 + t * t * t;            /* x(t) krive */
+  const bezY = t => 3 * (1 - t) * t * t * 1 + t * t * t;                                                /* y(t) krive */
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; (bezY(m) < (p + .15) / 1.3 ? lo = m : hi = m); }
+  return Math.max(0, bez(lo) * UVOD_HOD); };
+const UVOD_ISKRE = [70, 165, 250, 345, 430, 520, 610, 700, 790, 880, 960].map((x, i) => {
+  const t = uvodKad(x).toFixed(2), dig = 34 + (i * 37) % 40, dx = ((i * 53) % 30) - 15;
+  return '<circle cx="' + x + '" cy="70" r="0" fill="#ffd0ab">' +
+    '<animate attributeName="r" values="3.2;.4" begin="' + t + 's" dur=".55s" fill="freeze"/>' +
+    '<animate attributeName="cy" values="70;' + (70 - dig) + '" begin="' + t + 's" dur=".55s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .6 .4 1"/>' +
+    '<animate attributeName="cx" values="' + x + ';' + (x + dx) + '" begin="' + t + 's" dur=".55s" fill="freeze"/></circle>';
+}).join('');
+const UVOD_STIL = `<style>
+#uvod{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(900px 420px at 50% 50%,#121c30,#0a101c 70%);animation:uvod-ode .5s cubic-bezier(.7,0,.25,1) 1.25s forwards}
+#uvod::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#f5802b 30%,#ffd0ab 50%,#f5802b 70%,transparent);box-shadow:0 0 18px #f5802b}
+#uvod svg{width:min(88vw,1180px);height:auto;overflow:visible;animation:uvod-diz .5s cubic-bezier(.7,0,.25,1) 1.25s forwards}
+#uvod text{font:700 120px 'Sora',system-ui,sans-serif;letter-spacing:-.03em}
+.bez-uvoda #uvod{display:none}
+@keyframes uvod-ode{to{transform:translateY(-101%);visibility:hidden}}
+@keyframes uvod-diz{to{transform:translateY(-12vh);opacity:.4}}
+@media (prefers-reduced-motion:reduce){#uvod{display:none}}
+</style>
+<script>try{if(sessionStorage.getItem('cs-uvod'))document.documentElement.classList.add('bez-uvoda');sessionStorage.setItem('cs-uvod','1')}catch(e){}</script>`;
+const UVOD = `<div id="uvod" aria-hidden="true"><svg viewBox="0 0 1110 130">
+<defs>
+<radialGradient id="uv-baklja" gradientUnits="userSpaceOnUse" cx="-150" cy="60" r="170"><stop offset="0" stop-color="#fff1e3"/><stop offset=".2" stop-color="#ff9d55"/><stop offset=".55" stop-color="#f5802b" stop-opacity=".7"/><stop offset="1" stop-color="#f5802b" stop-opacity="0"/>
+<animate attributeName="cx" values="-150;1150" dur="${UVOD_HOD}s" fill="freeze" ${UVOD_KRIVA}/></radialGradient>
+<linearGradient id="uv-plam" x1="0" x2="1"><stop offset="0" stop-color="#f5802b"/><stop offset="1" stop-color="#ff9d55"/></linearGradient>
+<clipPath id="uv-trag"><rect x="0" y="0" width="0" height="130"><animate attributeName="width" values="0;1000" dur="${UVOD_HOD}s" fill="freeze" ${UVOD_KRIVA}/></rect></clipPath>
+</defs>
+<text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="rgba(255,255,255,.07)">connect software</text>
+<text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#uv-plam)" clip-path="url(#uv-trag)">connect software</text>
+<text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#uv-baklja)" style="filter:drop-shadow(0 0 16px rgba(245,128,43,.55))">connect software</text>
+<text x="0" y="96" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;.5;0" begin="1.02s" dur=".38s" fill="freeze"/>connect software</text>
+<rect x="0" y="120" width="1000" height="2" fill="rgba(255,255,255,.08)"/>
+<rect x="0" y="120" width="0" height="2" fill="url(#uv-plam)"><animate attributeName="width" values="0;1000" dur="${UVOD_HOD}s" fill="freeze" ${UVOD_KRIVA}/></rect>
+<circle cx="0" cy="121" r="4" fill="#fff" style="filter:drop-shadow(0 0 6px #f5802b) drop-shadow(0 0 12px #f5802b)"><animate attributeName="cx" values="0;1000" dur="${UVOD_HOD}s" fill="freeze" ${UVOD_KRIVA}/><animate attributeName="r" values="4;0" begin="${UVOD_HOD}s" dur=".25s" fill="freeze"/></circle>
+${UVOD_ISKRE}
+<g fill="#f5802b" style="filter:drop-shadow(0 0 8px rgba(245,128,43,.7))">
+<circle cx="1032" cy="86" r="0"><animate attributeName="r" values="0;12;9" begin=".82s" dur=".3s" fill="freeze"/></circle>
+<circle cx="1062" cy="86" r="0"><animate attributeName="r" values="0;12;9" begin=".92s" dur=".3s" fill="freeze"/></circle>
+<circle cx="1092" cy="86" r="0"><animate attributeName="r" values="0;12;9" begin="1.02s" dur=".3s" fill="freeze"/></circle>
+</g>
+</svg></div>`;
 
 /* ---------------------------------------------------------------- delovi */
 const LOGO = `<a class="logo" href="index.html" aria-label="${FIRMA.ime} — početna"><img class="logo-z" src="img/znak.svg" alt="" width="46" height="46"><span class="logo-w"><b>connect</b>software</span><span class="logo-d"><i></i><i></i><i></i></span><span class="logo-s">SOLUTIONS</span></a>`;
@@ -364,12 +419,13 @@ function strana(meta, telo, fajl) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/sajt.css">
+${UVOD_STIL}
 </head>
 <body${meta.telo ? ` class="${meta.telo}"` : ''}>
+${UVOD}
 ${zaglavlje(meta.meni || fajl)}
 ${ZUPCANICI}
 <main>
-${NIT}
 ${telo}
 </main>
 ${podnozje()}

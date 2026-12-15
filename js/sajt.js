@@ -320,9 +320,19 @@
   if (tacke) (function () {
     var scena = $('.tacke-scena', tacke), el = $$('.tacka', tacke), naslovi = $$('.tacke-naslov .t', tacke);
     var BOJE = [[212, 103, 61], [91, 138, 166], [63, 154, 128]], NAR = [245, 128, 43];
-    function kadar() {
-      var r = tacke.getBoundingClientRect();
-      var p = mirno ? 1 : ogr(-r.top / (r.height - innerHeight), 0, 1);
+    /* 15.12.2026: kao u PRETVARANJU — skrol pomera cilj, kadar klizi ka njemu */
+    var cilj = 0, tren = -1, ide = false;
+    function cilja() { var r = tacke.getBoundingClientRect(); cilj = mirno ? 1 : ogr(-r.top / (r.height - innerHeight), 0, 1); }
+    function petlja() {
+      cilja();
+      tren = tren < 0 || mirno ? cilj : tren + (cilj - tren) * .14;
+      if (Math.abs(cilj - tren) < .0004) tren = cilj;
+      kadar(tren);
+      if (tren !== cilj) requestAnimationFrame(petlja); else ide = false;
+    }
+    function pokreni() { if (!ide) { ide = true; requestAnimationFrame(petlja); } }
+    function kadar(p) {
+      if (p === undefined || p.type) { cilja(); p = tren = cilj; }
       var W = scena.clientWidth, H = scena.clientHeight, usko = W < 760;
       /* na telefonu je odeljak kraći, pa tačke ne stoje dugo same na sredini */
       var a = usko ? glatko((p - .04) / .26) : glatko((p - .12) / .28);   /* tačke → krugovi */
@@ -355,7 +365,7 @@
       var faza = b > (usko ? .2 : .5) ? 2 : (a > .45 ? 1 : 0);
       naslovi.forEach(function (n, i) { n.classList.toggle('sk', i !== faza); });
     }
-    addEventListener('scroll', function () { requestAnimationFrame(kadar); }, { passive: true });
+    addEventListener('scroll', pokreni, { passive: true });
     addEventListener('resize', kadar);
     kadar();
   })();
@@ -782,15 +792,34 @@
       if (zadnje >= 0 && d.klon[zadnje]) d.nal.appendChild(d.klon[zadnje]);
     }
 
-    function kadar() {
+    /* 15.12.2026 (trzalo): skrol više ne pomera delove direktno nego cilj, a
+       kadar mu se približava ~14% po frejmu — točkić koji skače po 100 px daje
+       klizanje umesto stepenica. Vidljivost okvira ide na .pr-fiks preko
+       opacity (ranije --vid na celom obliku = preračun stilova svih potomaka),
+       a širina/visina dela se upisuje samo kad se stvarno promeni. */
+    var fiks = oblici.map(function (o) { return $$('.pr-fiks', o); });
+    var cilj = 0, tren = -1, ide = false;
+    function cilja() {
       var r = sek.getBoundingClientRect();
-      var p = mirno ? 1 : ogr(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
+      cilj = mirno ? 1 : ogr(-r.top / Math.max(1, r.height - innerHeight), 0, 1);
+    }
+    function petlja() {
+      cilja();
+      tren = tren < 0 || mirno ? cilj : tren + (cilj - tren) * .14;
+      if (Math.abs(cilj - tren) < .0004) tren = cilj;
+      kadar(tren);
+      if (tren !== cilj) requestAnimationFrame(petlja); else ide = false;
+    }
+    function pokreni() { if (!ide) { ide = true; requestAnimationFrame(petlja); } }
+
+    function kadar(p) {
+      if (p === undefined) { cilja(); p = tren = cilj; }
       var tok = ogr((p - .05) / .88, 0, 1) * (m - 1);        /* 0 … m-1 */
       var seg = Math.min(Math.floor(tok), m - 2), T = ogr((tok - seg - .08) / .84, 0, 1);
 
       oblici.forEach(function (o, j) {
-        var v = j === seg ? 1 - glatko((T - .1) / .55) : j === seg + 1 ? glatko((T - .35) / .55) : 0;
-        o.style.setProperty('--vid', v.toFixed(3));
+        var v = (j === seg ? 1 - glatko((T - .1) / .55) : j === seg + 1 ? glatko((T - .35) / .55) : 0).toFixed(3);
+        fiks[j].forEach(function (f) { if (f.style.opacity !== v) f.style.opacity = v; });
       });
       var faza = T >= .5 ? seg + 1 : seg;
       naslovi.forEach(function (n, j) { n.classList.toggle('sk', j !== faza); });
@@ -824,7 +853,9 @@
         }
         d.el.classList.toggle('osa-y', osaY); d.el.classList.toggle('osa-x', !osaY);
         s.opacity = op;
-        s.width = w + 'px'; s.height = h + 'px';
+        var sw = Math.round(w) + 'px', sh = Math.round(h) + 'px';
+        if (s.width !== sw) s.width = sw;
+        if (s.height !== sh) s.height = sh;
         s.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateZ(' + nag.toFixed(2) + 'deg) ' +
           (osaY ? 'rotateY(' : 'rotateX(') + rot.toFixed(1) + 'deg) scale(' + sk.toFixed(3) + ')';
         s.zIndex = Math.round(z) + 10;
@@ -835,8 +866,7 @@
       });
     }
 
-    var zak = false;
-    addEventListener('scroll', function () { if (!zak) { zak = true; requestAnimationFrame(function () { zak = false; kadar(); }); } }, { passive: true });
+    addEventListener('scroll', pokreni, { passive: true });
     var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(meri, 150); });
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(meri);
     meri();

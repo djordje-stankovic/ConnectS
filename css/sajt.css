@@ -1157,7 +1157,7 @@ h1 em .rec > span, h2 em .rec > span {
 .pr-natpis .t.sk { opacity: 0; transform: translateY(18px); }
 .pr-pozornica { position: absolute; left: 0; right: 0; top: 31vh; bottom: 11vh; display: grid; place-items: center; padding: 0 16px; }
 .pr-oblik { grid-area: 1 / 1; position: relative; visibility: hidden; }
-.pr-oblik .pr-fiks { visibility: visible; opacity: var(--vid, 0); }
+.pr-oblik .pr-fiks { visibility: visible; opacity: var(--vid, 0); will-change: opacity; }
 .pr-oblik [data-d] { visibility: hidden !important; }
 .pr-delovi { position: absolute; inset: 0; perspective: 1400px; pointer-events: none; }
 .pr-deo { position: absolute; left: 0; top: 0; transform-style: preserve-3d; will-change: transform; }
