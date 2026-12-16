@@ -627,6 +627,31 @@ body.meni-otvoren .mob-meni a { opacity: 1; transform: none; transition-delay: c
   .burger { display: block; }
   .jezik { margin-left: auto; margin-right: -12px; }
 }
+/* 16.12.: na telefonu je prekidač jezika istisnuo burger van ekrana (zgnječen na 12 px) —
+   burger se više ne skuplja, a logo i jezik se zbijaju da sve stane od 360 px */
+.burger { flex: none; }
+@media (max-width: 560px) {
+  .zaglavlje .omot { gap: 10px; }
+  .jezik { margin-right: 0; }
+  .jezik > button { gap: 5px; padding: 0 10px; height: 38px; }
+  .jezik-str { display: none; }
+  .burger { width: 42px; height: 42px; }
+  .burger span { left: 12px; right: 12px; }
+  .burger span:nth-child(1) { top: 15px; } .burger span:nth-child(2) { top: 20px; } .burger span:nth-child(3) { top: 25px; }
+}
+@media (max-width: 400px) {
+  .zaglavlje .logo { column-gap: 6px; }
+  .zaglavlje .logo-d { display: none; }
+  .zaglavlje .logo-w { font-size: 17px; }
+  .zaglavlje .logo-z { width: 34px; height: 34px; min-width: 34px; }
+  .zaglavlje .logo-s { font-size: 7.5px; letter-spacing: .42em; }
+  .jezik > button { padding: 0 9px; }
+}
+@media (max-width: 340px) {
+  .zaglavlje .logo-w { font-size: 15px; }
+  .zaglavlje .logo-s { display: none; }
+  .zaglavlje .omot { gap: 6px; }
+}
 @media (max-width: 1080px) {
   .podnozje-gore { grid-template-columns: 1fr 1fr; }
   .verzije { grid-template-columns: 1fr 1fr; }
