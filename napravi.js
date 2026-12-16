@@ -349,6 +349,8 @@ function podnozje() {
    održavaju na dva mesta. */
 const adresaStrane = f => DOMEN + (f === 'index.html' ? '' : f);
 const ORG_ID = DOMEN + '#firma';
+/* slika za deljenje (izvor/og-slika.html → node izvor/slike.js): proizvod ima svoju, ostale opštu */
+const ogSlika = f => DOMEN + 'img/' + (PROIZVODI.some(p => p[0] + '.html' === f) ? 'og-' + f.replace('.html', '') : 'og') + '.jpg';
 const bezOznaka = s => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 const ORGANIZACIJA = {
@@ -357,7 +359,9 @@ const ORGANIZACIJA = {
   name: FIRMA.ime,
   alternateName: ['Connect Software', 'CSS'],
   url: DOMEN,
-  logo: DOMEN + '/img/znak.svg',
+  /* Google za logo ne prima SVG — PNG 512, i bez duple kose crte posle DOMEN */
+  logo: DOMEN + 'img/ikona-512.png',
+  image: DOMEN + 'img/og.jpg',
   description: 'Premium partner za PANTHEON ERP iz Novog Sada, više od 15 godina: prodaja, implementacija, podrška i prilagođavanje PANTHEON-a za mala i srednja preduzeća u Srbiji, i sopstveni proizvodi nad PANTHEON-om — Vidik, Izlog i Fioka.',
   telephone: FIRMA.tel,
   email: FIRMA.mejl,
@@ -369,6 +373,14 @@ const ORGANIZACIJA = {
     addressCountry: 'RS'
   },
   hasMap: FIRMA.mapa,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer support',
+    telephone: FIRMA.tel,
+    email: FIRMA.mejl,
+    areaServed: 'RS',
+    availableLanguage: ['sr', 'en', 'hu']
+  },
   areaServed: { '@type': 'Country', name: 'Srbija' },
   knowsAbout: ['PANTHEON ERP', 'implementacija ERP-a', 'podrška za PANTHEON', 'Blue Soft 04', 'POPDV', 'eFakture (SEF)'],
   sameAs: [...Object.values(DRUSTVENE).map(d => d[0]), 'https://connectsoftware.biz', 'https://hu.connectsoftware.rs/', 'https://css-pantheon.hr/']
@@ -382,6 +394,7 @@ function strukturirano(meta, src, fajl) {
     name: meta.naslov,
     description: meta.opis,
     inLanguage: 'sr-Latn',
+    primaryImageOfPage: { '@type': 'ImageObject', url: ogSlika(fajl), width: 1200, height: 630 },
     isPartOf: { '@type': 'WebSite', '@id': DOMEN + '#sajt', url: DOMEN, name: FIRMA.ime, publisher: { '@id': ORG_ID } }
   }];
 
@@ -395,7 +408,8 @@ function strukturirano(meta, src, fajl) {
     operatingSystem: 'Web (telefon, tablet, računar)',
     isAccessibleForFree: false,
     publisher: { '@id': ORG_ID },
-    provider: { '@id': ORG_ID }
+    provider: { '@id': ORG_ID },
+    image: ogSlika(fajl)
   });
 
   const pitanja = [...src.matchAll(/<details[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)];
@@ -436,8 +450,20 @@ function strana(meta, telo, fajl) {
 <meta property="og:url" content="${adresaStrane(fajl)}">
 <meta property="og:site_name" content="${FIRMA.ime}">
 <meta property="og:locale" content="sr_RS">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="hu_HU">
+<meta property="og:image" content="${ogSlika(fajl)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${meta.naslov}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${meta.naslov}">
+<meta name="twitter:description" content="${meta.opis}">
+<meta name="twitter:image" content="${ogSlika(fajl)}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <script type="application/ld+json">${strukturirano(meta, telo, fajl)}</script>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/ikona-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap">
@@ -504,4 +530,37 @@ Allow: /
 
 Sitemap: ${DOMEN}sitemap.xml
 `);
-console.log('  sitemap.xml, robots.txt');
+/* llms.txt — sažetak sajta za AI asistente (predlog standarda, llmstxt.org).
+   Ne garantuje preporuke, ali ne košta: pravi se iz istih META i <details>. */
+const strane = izvori.map(f => {
+  const src = fs.readFileSync(path.join(__dirname, 'strane', f), 'utf8');
+  const meta = JSON.parse(src.match(/^<!--META\s*([\s\S]*?)\s*-->/)[1]);
+  const pitanja = [...src.matchAll(/<details[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
+    .map(([, p, o]) => [bezOznaka(p), bezOznaka(o.replace(/\{\{[^}]+\}\}/g, ''))]);
+  return { f, meta, pitanja };
+});
+const red = x => `- [${x.meta.naslov.split(/ [—|] /)[0]}](${adresaStrane(x.f)}): ${x.meta.opis}`;
+const grupa = imena => imena.map(f => strane.find(x => x.f === f)).filter(Boolean).map(red).join('\n');
+fs.writeFileSync(path.join(__dirname, 'llms.txt'), `# ${FIRMA.ime}
+
+> ${ORGANIZACIJA.description}
+
+Adresa: ${FIRMA.adresa}, Srbija · Telefon: ${FIRMA.tel} · Mejl: ${FIRMA.mejl}
+Sajt je na srpskom, sa prevodom na engleski i mađarski.
+
+## PANTHEON ERP
+
+${grupa(['index.html', 'pantheon.html', 'implementacija.html', 'podrska.html'])}
+
+## Proizvodi nad PANTHEON-om
+
+${grupa(PROIZVODI.map(p => p[0] + '.html'))}
+
+## Firma
+
+${grupa(['o-nama.html', 'kontakt.html', 'prijava.html'])}
+
+## Česta pitanja
+
+${strane.flatMap(x => x.pitanja.map(([p, o]) => `### ${p}\n${o}\n`)).join('\n')}`);
+console.log('  sitemap.xml, robots.txt, llms.txt');

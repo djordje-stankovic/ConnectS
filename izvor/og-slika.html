@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Izvor slika za deljenje (og:image, 1200x630) i ikona. Pravi ih `node izvor/slike.js`
+     (Edge headless): ?p=vidik|izlog|fioka daje sliku proizvoda, bez p opštu, ?ikona=180|512 znak. -->
+<html lang="sr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; color: #fff; background: radial-gradient(900px 520px at 88% 8%, color-mix(in srgb, var(--k) 38%, transparent), transparent 70%), linear-gradient(135deg, #2a3d5e, #1d2c45 60%, #172238); position: relative; --k: #f5802b; }
+  .mreza { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(90deg, transparent, #000 60%); }
+  .sadrzaj { position: absolute; left: 80px; right: 80px; top: 70px; bottom: 64px; display: flex; flex-direction: column; }
+  .logo { display: flex; align-items: center; gap: 18px; font: 800 34px/1 'Plus Jakarta Sans'; letter-spacing: -.035em; }
+  .logo img { width: 72px; height: 72px; border-radius: 16px; }
+  .logo b { color: #f5802b; }
+  .nad { margin-top: auto; font: 700 20px/1 'Plus Jakarta Sans'; letter-spacing: .22em; text-transform: uppercase; color: var(--k); }
+  h1 { margin: 22px 0 0; font: 700 70px/1.06 'Sora'; letter-spacing: -.03em; max-width: 980px; }
+  h1 em { font-style: normal; color: var(--k); }
+  p { margin: 24px 0 0; font: 500 27px/1.4 'Plus Jakarta Sans'; color: #c4ccda; max-width: 940px; }
+  .dno { margin-top: 38px; display: flex; gap: 14px; align-items: center; font: 700 22px/1 'Plus Jakarta Sans'; color: #c4ccda; }
+  .dno i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .dno span { margin-left: auto; color: #fff; }
+  body.ikona { width: auto; height: auto; background: #243248; }
+</style></head>
+<body>
+<div class="mreza"></div>
+<div class="sadrzaj">
+  <div class="logo"><img src="../img/znak.svg" alt=""><span><b>connect</b>software</span></div>
+  <div class="nad" id="nad"></div>
+  <h1 id="nas"></h1>
+  <p id="opis"></p>
+  <div class="dno"><i style="background:#d4673d"></i>Vidik <i style="background:#5b8aa6;margin-left:10px"></i>Izlog <i style="background:#3f9a80;margin-left:10px"></i>Fioka<span>pantheon.rs</span></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const ik = q.get('ikona');
+if (ik) {
+  document.body.className = 'ikona';
+  document.body.innerHTML = `<img src="../img/znak.svg" style="display:block;width:${ik}px;height:${ik}px">`;
+} else {
+  const T = {
+    '':    ['#f5802b', 'PANTHEON™ partner · Novi Sad', 'PANTHEON ERP — <em>uvođenje, podrška</em> i proizvodi nad njim', 'Više od 15 godina implementacije i održavanja PANTHEON-a za mala i srednja preduzeća u Srbiji.'],
+    vidik: ['#d4673d', 'Vidik · nad PANTHEON-om', 'Naplata, marža i zalihe <em>na telefonu</em> direktora', 'Brojevi i kontrole iz PANTHEON baze na jednom ekranu — klik do dokumenta.'],
+    izlog: ['#5b8aa6', 'Izlog · nad PANTHEON-om', 'Online prodavnica koja je <em>već popunjena</em>', 'Artikli, cene i zalihe iz PANTHEON-a; narudžbina ulazi u PANTHEON.'],
+    fioka: ['#3f9a80', 'Fioka · nad PANTHEON-om', 'Fiskalni račun iz džepa, <em>u PANTHEON-u za minut</em>', 'QR sa računa → ulazni račun troška sa stavkama, PDV-om i dobavljačem.']
+  }[q.get('p') || ''];
+  document.body.style.setProperty('--k', T[0]);
+  nad.textContent = T[1]; nas.innerHTML = T[2]; opis.textContent = T[3];
+}
+</script>
+</body></html>

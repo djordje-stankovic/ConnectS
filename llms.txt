@@ -1,0 +1,75 @@
+# Connect Software Solutions
+
+> Premium partner za PANTHEON ERP iz Novog Sada, više od 15 godina: prodaja, implementacija, podrška i prilagođavanje PANTHEON-a za mala i srednja preduzeća u Srbiji, i sopstveni proizvodi nad PANTHEON-om — Vidik, Izlog i Fioka.
+
+Adresa: Futoška 35, 21000 Novi Sad, Srbija · Telefon: +381 21 662 0000 · Mejl: office@connectsoftware.rs
+Sajt je na srpskom, sa prevodom na engleski i mađarski.
+
+## PANTHEON ERP
+
+- [PANTHEON partner Novi Sad](https://pantheon.rs/): Premium partner za PANTHEON ERP više od 15 godina: implementacija, podrška i sopstveni proizvodi — Vidik, Izlog i Fioka — koji PANTHEON iznose na telefon.
+- [PANTHEON ERP](https://pantheon.rs/pantheon.html): PANTHEON ERP za proizvodnju, veleprodaju, maloprodaju, usluge, knjigovodstvene agencije i javni sektor. Jedinstvena baza, otvoren sistem, ažuriranja bez doplate.
+- [Implementacija PANTHEON-a](https://pantheon.rs/implementacija.html): Trinaest stvari koje treba proveriti pre izbora ERP-a i dobavljača: reference, troškovi, nasleđe podataka, obuka, podrška. I kako mi uvodimo PANTHEON.
+- [Podrška za PANTHEON](https://pantheon.rs/podrska.html): Podrška i konsalting za PANTHEON: mesečni pregled baze, ažuriranja, obuka, podešavanja, razvoj dodatnih modula, ispisa i analiza.
+
+## Proizvodi nad PANTHEON-om
+
+- [Vidik](https://pantheon.rs/vidik.html): Naplata, marža, zalihe i PDV iz PANTHEON baze na jednom ekranu i na telefonu. Kontrole koje same nađu grešku, klik do dokumenta. Samo čita.
+- [Izlog](https://pantheon.rs/izlog.html): Artikli, slike, cene i zalihe iz PANTHEON-a na sajtu, a narudžbina ulazi u PANTHEON kao narudžbina kupca. Prodavnica za pola sata.
+- [Fioka](https://pantheon.rs/fioka.html): Zaposleni skenira QR sa fiskalnog računa, a Fioka u PANTHEON-u napravi ulazni račun troška — sa stavkama, PDV-om i dobavljačem iz APR-a.
+
+## Firma
+
+- [O nama](https://pantheon.rs/o-nama.html): Prodaja, implementacija, podrška i prilagođavanje poslovnih programa za mala i srednja preduzeća. PANTHEON partner, podrška za Blue Soft 04 i sopstveni proizvodi.
+- [Kontakt](https://pantheon.rs/kontakt.html): Futoška 35, Novi Sad · +381 21 662 0000 · office@connectsoftware.rs. Upit za PANTHEON, implementaciju, podršku, Vidik, Izlog ili Fioku.
+- [Prijava](https://pantheon.rs/prijava.html): Ulaz u Vidik, Izlog i Fioku — tri proizvoda Connect Software-a nad PANTHEON-om. Bez naloga? Svaki ima demo.
+
+## Česta pitanja
+
+### Treba li aplikacija iz prodavnice?
+Ne. Fioka se otvara u pregledaču na telefonu i može da se doda na početni ekran kao aplikacija. Ništa se ne instalira i ne ažurira ručno.
+
+### A račun bez QR-a?
+Svaki fiskalni račun od 2022. ima QR. Ako ga Fioka ne čita, a kamera telefona čita — kopirajte link i nalepite ga u Fioku.
+
+### Prodavac još nije poslao stavke Poreskoj?
+Fioka uzme zaglavlje i iznos, a stopu PDV-a birate sami. Posle sama proverava svaki dan i javi samo ako se PDV ne slaže.
+
+### Ko sme da upiše u PANTHEON?
+Samo vlasnik i onaj kome on da „vidi sve" — najčešće knjigovođa. I samo kad je u konektoru uključeno „Primaj račune iz Fioke"; podrazumevano je isključeno.
+
+### Mogu li bez PANTHEON upisa?
+Mogu. Fioka radi i kao sanduče računa: razvrstavanje, odobravanje i CSV za Excel. Upis se uključuje kad budete spremni.
+
+### Gde je slika računa posle upisa?
+U eDokumentaciji PANTHEON-a, vezana za ulazni račun — kao PDF kopija sa QR kodom Poreske. Ako firma ne koristi eDokumentaciju, upisuje se samo dokument, a kopija za štampu je uvek u Fioci.
+
+### Već imamo e-fakture preko SEF-a. Smeta li to?
+Ne smeta. Ako knjigovođa više voli da sve ide istim putem, Fioka umesto upisa napravi XML koji se uveze kao e-faktura, a posle sama prepozna da je račun uvezen.
+
+### Da li kupac mora da se registruje?
+Ne mora. Poruči kao gost, a posle narudžbine mu se ponudi nalog sa već upisanim podacima — samo doda lozinku.
+
+### Kako se plaća?
+Pouzećem ili uplatnicom. Kartično plaćanje za sada ne postoji.
+
+### Označio sam artikal, a nema ga na sajtu.
+Skoro uvek nema maloprodajnu cenu ili nije aktivan. U podešavanjima kataloga piše tačno koji artikal i zašto.
+
+### Šta ako konektor ne radi?
+Prodavnica javi da trenutno nema podataka. Narudžbina koja ne može u PANTHEON ne propada — čuva se, a firma dobija mejl da je treba uneti.
+
+### Imam već sajt.
+Prodavnica dobija adresu na vašem domenu, npr. prodavnica.vasafirma.rs, a na postojeći sajt dodate dugme „Prodavnica". Sajt ostaje kakav jeste; logo prodavnice vodi nazad na njega.
+
+### Da li nešto upisujete u našu bazu?
+Vidik — ništa. On je čist čitač, pa preporučujemo nalog db_datareader, da to ne bude naše obećanje nego pravilo koje sprovodi vaš SQL Server. Upisuju samo Izlog (narudžbina kupca) i Fioka (račun troška), i to tek kad ih u panelu konektora sami uključite.
+
+### Idu li naši podaci kroz vaš server?
+Kad otvorite ekran, red koji vidite putuje iz vaše baze do vašeg pregledača — drugačije se sa telefona ne vidi ništa. Ali se ništa ne čuva: nema kopije baze, nema noćnog prepisivanja. Kad zatvorite ekran, ne ostaje nijedan red.
+
+### Da li usporava bazu?
+Konektor drži najviše dve konekcije i zatvara ih posle deset minuta mirovanja. Opterećenje je manje nego kad jedan korisnik otvori veći ispis u samom PANTHEON-u.
+
+### Imamo više firmi u jednoj bazi. Radi li to?
+Radi — jedan konektor vidi sve PANTHEON baze na instanci, a vi štiklirate koje delite. Knjigovodstvenim agencijama je to i osnovni način rada.
